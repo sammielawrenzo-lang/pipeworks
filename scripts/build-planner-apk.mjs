@@ -1,0 +1,11 @@
+import fs from 'node:fs/promises';
+import {packageAndroid} from '../server/android.mjs';
+import {androidPage} from '../web/android-export.mjs';
+const [identityFile,output,versionText]=process.argv.slice(2);
+if(!identityFile||!output||!versionText)throw Error('Usage: node scripts/build-planner-apk.mjs <private identity.json> <output.apk> <version number>');
+const readJson=async path=>JSON.parse(await fs.readFile(path,'utf8'));
+const app=await readJson(new URL('../android/demo/planner.json',import.meta.url));
+const version=Number(versionText);
+if(version>=2)app.css+='\n@media(max-width:700px){button{min-height:44px}input,select,textarea{font-size:16px}}';
+const apk=await packageAndroid({projectId:'pipeworks-student-planner',title:app.title,html:androidPage(app),version},await readJson(new URL('../android/shell.json',import.meta.url)),await readJson(identityFile));
+await fs.writeFile(output,apk);

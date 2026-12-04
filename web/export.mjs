@@ -1,0 +1,11 @@
+export async function exportProject(graph){
+  const names=['app.html','runner.css','runtime.mjs','runner.mjs','connectors.mjs'];
+  const contents=await Promise.all(names.map(async name=>{const r=await fetch(name);if(!r.ok)throw new Error('Cannot prepare export');return r.text();}));
+  const [template,css,runtime,runner,connectors]=contents;
+  const snapshot={...graph,exportId:graph.androidId || crypto.randomUUID()};
+  delete snapshot.initialInputs;delete snapshot.resultData;
+  const js='window.PIPEWORKS_APP='+JSON.stringify(snapshot).replace(/</g,'\\u003c')+';\n'+runtime.replace(/^export /gm,'')+'\n'+connectors.replace(/^export /gm,'')+'\n'+runner.replace(/^import .*?;\n/gm,'');
+  const html=template.replace('<link rel="stylesheet" href="runner.css">','<style>'+css+'</style>').replace('<script type="module" src="runner.mjs"></script>',()=>'<script>'+js.replace(/<\/script/gi,'<\\/script')+'</script>');
+  const slug=graph.title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60)||'my-workflow';
+  return {slug,files:{'index.html':html,'workflow.json':JSON.stringify(snapshot,null,2),'src/connectors.mjs':connectors,'src/runtime.mjs':runtime,'src/runner.mjs':runner,'src/runner.css':css,'vercel.json':JSON.stringify({version:2},null,2),'README.md':`# ${graph.title}\n\nOpen index.html in a browser. No installation or build command is needed.\n\nThis generated app runs your workflow with local editable inputs. File connectors run locally; account integrations are simulated. Imported data and prior results are excluded from downloads. Import your files in the downloaded app before running file-backed steps. No emails are sent, accounts connected, calendar writes performed or recurring schedules activated. Inputs save in browser local storage.\n\nThe app is assembled from tested templates; it is not unrestricted AI-written software. The exact workflow is in workflow.json; source modules are in src. index.html embeds the modules and styling so it runs directly from disk.\n\nOptional hosting: put index.html in a repository and import it into Vercel as an Other/static project, with no build command and the repository root as output. Hosting may make the copy public; configure access protection before sharing. You can also use any static host that accepts HTML. No provider secrets are included.\n`}};
+}

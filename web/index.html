@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Design a connected workflow, analyze its apps, and export a deployable solution.">
+  <meta name="theme-color" content="#171d18">
+  <title>Pipeworks — Workflow-to-app studio</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.mjs"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#describe" aria-label="Pipeworks home">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      pipeworks<span>.</span>
+    </a>
+    <nav class="page-nav" aria-label="Project pages">
+      <button type="button" data-route="describe"><span>01</span> Research</button>
+      <button type="button" data-route="choose"><span>02</span> Choose apps</button>
+      <button type="button" data-route="canvas"><span>03</span> Canvas</button>
+      <button type="button" data-route="analysis"><span>04</span> Analysis</button>
+      <button type="button" data-route="generate"><span>05</span> Your app</button>
+      <button type="button" data-route="connections">Connections</button>
+    </nav>
+    <div class="header-actions">
+      <span class="saved" id="saved-status">Saved locally</span>
+      <button class="btn btn-run" id="run" type="button"><i aria-hidden="true"></i> Run workflow</button>
+    </div>
+  </header>
+
+  <main class="site-main">
+    <section class="page describe-page" id="page-describe" data-page="describe">
+      <div class="describe-wrap">
+        <div class="describe-copy">
+          <h1>What do you want to build<span>?</span></h1>
+          <p>Find real products, choose a look you love, and shape it into your own app.</p>
+        </div>
+        <form id="composer" class="describe-card">
+          <label for="brief">What should this app do?</label>
+          <textarea id="brief" rows="8" maxlength="1200" required placeholder="Check my calendar and tasks, find free time, then send me a summary."></textarea>
+          <div class="examples" aria-label="Example workflows">
+            <button type="button" data-example="planner">Day planner</button>
+            <button type="button" data-example="digest">News digest</button>
+            <button type="button" data-example="capture">Task inbox</button>
+          </div>
+          <button class="btn btn-build" type="submit">Find product references</button>
+          <details class="workflow-options"><summary>Workflow options</summary><button type="submit" class="secondary-btn sample-button" id="connector-research">Research apps per workflow step</button><button class="secondary-btn sample-button" id="use-sample" type="button">Try a sample workflow</button></details>
+          <p class="privacy-note">Your brief and research choices go to OpenAI for web search and generation. Your project saves in this browser.</p>
+          <p id="brief-note" class="brief-note" aria-live="polite"></p>
+        </form>
+      </div>
+      <section class="research-room" id="research-room" hidden aria-labelledby="ref-title">
+        <div class="research-heading"><div><h2 id="ref-title">Product references</h2><p id="research-idea"></p></div><small id="research-date"></small></div>
+        <div id="research-history" class="research-history"></div>
+        <h3 class="visual-heading">Pick a look to start from</h3>
+        <div id="research-leads" class="references"></div>
+        <section id="visual-direction" class="visual-direction" aria-labelledby="visual-direction-title">
+          <h3 id="visual-direction-title">Make the look yours</h3>
+          <p id="visual-selection" role="status">Choose a design reference above.</p>
+          <label for="visual-note">Colors, vibrancy, type and feel</label>
+          <textarea id="visual-note" rows="2" maxlength="1200" placeholder="Keep the deep purple and bright coral. Make my planner feel calmer, with soft corners and more room to breathe."></textarea>
+          <p class="visual-hint">Your direction guides the preview, web download and Android app.</p>
+        </section>
+        <form id="research-reply"><label for="followup">Refine your search</label><div class="reply-row"><input id="followup" maxlength="1200" required placeholder="Keep the weekly view. Find a simpler way to capture tasks."><button id="send-followup" class="secondary-btn">Search again</button></div></form>
+        <div class="kept-heading"><h3>Features to build</h3><button id="build-features" class="primary-btn" type="button">Build my app</button></div>
+        <div id="research-kept" class="features"></div><p id="research-status" role="status"></p>
+      </section>
+    </section>
+
+    <section class="page report-page" id="page-choose" data-page="choose" hidden>
+      <div class="page-content"><div class="page-heading"><div><div class="page-label">APP DISCOVERY</div><h1>Pick the right tools.</h1><p>Three options per job. Choose the fit, then make the workflow yours.</p></div><button class="primary-btn" data-route="canvas" type="button">Continue to canvas</button></div><div id="choose-content"></div></div>
+    </section>
+    <section class="page report-page" id="page-connections" data-page="connections" hidden>
+      <div class="page-content"><div class="page-heading"><div><div class="page-label">CONNECTORS & PLUG-INS</div><h1>Bring your own data.</h1><p>See what each connector can access, import your files, and choose what powers the workflow.</p></div><button class="secondary-btn" data-route="canvas">Back to canvas</button></div><div id="connections-content"></div></div>
+    </section>
+    <section class="page canvas-page" id="page-canvas" data-page="canvas" hidden>
+      <div class="app-shell">
+        <aside class="left-rail">
+          <section class="rail-section palette" aria-labelledby="palette-title">
+            <div class="eyebrow"><span>02</span> ADD A NODE</div>
+            <h2 id="palette-title">Workflow blocks</h2>
+            <div id="palette"></div>
+          </section>
+          <div class="rail-foot"><i></i> MOCK CONNECTORS <span>12 AVAILABLE</span></div>
+        </aside>
+
+        <section class="canvas-shell" aria-labelledby="canvas-title">
+          <div class="canvas-toolbar">
+            <div>
+              <span class="canvas-kicker">WORKFLOW CANVAS</span>
+              <h1 id="canvas-title">Day planner</h1>
+            </div>
+            <div class="toolbar-actions">
+              <span id="graph-count">0 nodes · 0 pipes</span>
+              <button class="icon-btn" id="auto-layout" type="button">Auto layout</button>
+            </div>
+          </div>
+          <div class="canvas-help"><span id="connection-help">Drag nodes to arrange them. Click an output dot, then an input dot, to draw a pipe.</span><button id="cancel-connection" type="button" hidden>Cancel connection</button></div>
+          <div class="canvas-viewport" id="canvas-viewport">
+            <div class="graph-stage" id="graph-stage">
+              <svg class="pipes" id="pipes" aria-hidden="true">
+                <defs>
+                  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                    <path d="M 0 0 L 10 5 L 0 10 z"></path>
+                  </marker>
+                </defs>
+                <g id="pipe-layer"></g>
+              </svg>
+              <div id="node-layer"></div>
+            </div>
+          </div>
+          <div class="canvas-status" id="data-mode"><span>LOCAL EXECUTION</span><span>Inputs can use samples or your imported files. External writes are previews.</span></div>
+        </section>
+
+        <aside class="right-rail" id="inspector" aria-label="Node editor"></aside>
+      </div>
+    </section>
+
+    <section class="page report-page" id="page-analysis" data-page="analysis" hidden>
+      <div class="page-content">
+        <div class="page-heading">
+          <div><div class="page-label"><span>03</span> WORKFLOW REPORT</div><h1>Visual analysis</h1><p>How the selected apps cooperate, what data moves between them, and what the final solution produces.</p></div>
+          <div class="page-actions"><button class="secondary-btn" type="button" data-route="canvas">Edit canvas</button><button class="primary-btn" id="analysis-generate" type="button">Generate app</button></div>
+        </div>
+        <div id="analysis-content"></div>
+      </div>
+    </section>
+
+    <section class="page generator-page" id="page-generate" data-page="generate" hidden>
+      <div class="page-content">
+        <div class="page-heading">
+          <div><div class="page-label">GENERATED SOLUTION</div><h1>Your app, ready to try.</h1><p>A working app assembled from your selected steps. Open it in a separate tab or save a copy to use locally.</p></div>
+          <div class="page-actions"><button class="secondary-btn" type="button" data-route="analysis">View analysis</button></div>
+        </div>
+        <p><a class="secondary-btn" href="/android/student-planner.apk" download>Download sample planner for Android</a></p>
+        <div id="custom-build" hidden></div>
+        <div id="generator-content"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="announce" class="sr-only" role="status"></div>
+</body>
+</html>
